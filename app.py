@@ -94,7 +94,7 @@ if st.button("Explain Repository", type="primary"):
                     {repo_context}
                     """
                     response = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                        model="gemini-3.5-flash-lite",
                         contents=prompt
                     )
                     st.session_state["explanation"] = response.text
@@ -119,7 +119,7 @@ if "explanation" in st.session_state:
             User Question: {user_question}
             """
             qa_response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=qa_prompt
             )
             st.info(qa_response.text)
