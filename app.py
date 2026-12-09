@@ -25,16 +25,25 @@ def parse_github_url(url):
 
 # Helper function to fetch repo structure and key files
 def fetch_repo_data(owner, repo):
+    headers = {"User-Agent": "github-repository-code-explainer"}
+    token = os.getenv("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
     api_url = f"https://api.github.com/repos/{owner}/{repo}/git/trees/main?recursive=1"
-    response = requests.get(api_url)
-    
-    # Fallback to 'master' branch if 'main' doesn't exist
-    if response.status_code != 200:
+    response = requests.get(api_url, headers=headers, timeout=15)
+
+    if response.status_code == 404:
         api_url = f"https://api.github.com/repos/{owner}/{repo}/git/trees/master?recursive=1"
-        response = requests.get(api_url)
-        
+        response = requests.get(api_url, headers=headers, timeout=15)
+
     if response.status_code != 200:
-        return None, "Could not fetch repository. Make sure it is public and the URL is correct."
+        try:
+            gh_msg = response.json().get("message", response.text[:200])
+        except Exception:
+            gh_msg = response.text[:200]
+        return None, f"Could not fetch repository (GitHub {response.status_code}): {gh_msg}"
+        
 
     tree = response.json().get("tree", [])
     
